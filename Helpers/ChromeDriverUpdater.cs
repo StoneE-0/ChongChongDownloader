@@ -176,7 +176,7 @@ namespace CCDownloader.Helper {
             var extractedDir = Path.Combine(tempDir, "chromedriver-win64");
 
             if(!Directory.Exists(extractedDir)) {
-                throw new DirectoryNotFoundException("ChromeDriver 解壓縮失敗。");
+                throw new DirectoryNotFoundException("ChromeDriver 解壓縮失敗");
             }
 
             if(Directory.Exists(extractDir)) {

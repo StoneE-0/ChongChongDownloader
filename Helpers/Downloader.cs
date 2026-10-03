@@ -136,7 +136,7 @@ namespace CCDownloader.Helpers {
 
             Directory.CreateDirectory(folder);
 
-            string fileName = Regex.Replace(
+            var fileName = Regex.Replace(
                 $"{title}{suffix}.pdf",
                 "[\\\\/:*?\"<>|]",
                 "_"
@@ -183,17 +183,36 @@ namespace CCDownloader.Helpers {
                 ProgressChanged?.Invoke(total == 0 ? 100 : finish * 100 / total);
             }
 
-            for(int index = 0; index < scores.Count; index++) {
+            for(var index = 0; index < scores.Count; index++) {
                 ct.ThrowIfCancellationRequested();
 
-                var (scoreId, staff, numeric) = scores[index];
+                var (score, staff, numeric) = scores[index];
 
                 var curr = 0;
                 var count = Convert.ToInt32(staff) + Convert.ToInt32(numeric);
 
                 StateChanged?.Invoke(index, $"下載中(0 / {count})");
 
-                var src = await GetSrc($"{ROOT_URL}/cchtml/{scoreId}.htm", ct);
+                var url = string.Empty;
+
+                if(
+                    Regex.IsMatch(
+                        score,
+                        @"^https:\/\/www\.gangqinpu\.com\/cchtml\/\d+\.htm$"
+                    )
+                ) {
+                    url = score;
+                } else if(Regex.IsMatch(score, @"^\d+$")) {
+                    url = $"{ROOT_URL}/cchtml/{score}.htm";
+                } else {
+                    finish += count;
+                    UpdateProgress();
+
+                    StateChanged?.Invoke(index, "網址格式錯誤");
+                    continue;
+                }
+
+                var src = await GetSrc(url, ct);
 
                 if(src == null) {
                     finish += count;
@@ -203,12 +222,12 @@ namespace CCDownloader.Helpers {
                     continue;
                 }
 
-                var url = ROOT_URL + src;
+                var pdfUrl = ROOT_URL + src;
 
                 if(staff) {
                     ct.ThrowIfCancellationRequested();
 
-                    SavePageAsPDF(url, "-五線譜", ct);
+                    SavePageAsPDF(pdfUrl, "-五線譜", ct);
 
                     curr++;
                     finish++;
@@ -221,7 +240,7 @@ namespace CCDownloader.Helpers {
                     ct.ThrowIfCancellationRequested();
 
                     SavePageAsPDF(
-                        url.Replace("jianpuMode=0", "jianpuMode=1"),
+                        pdfUrl.Replace("jianpuMode=0", "jianpuMode=1"),
                         "-簡譜",
                         ct
                     );

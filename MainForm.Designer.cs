@@ -32,11 +32,6 @@ namespace CCDownloader
             components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             DataGridView_Scores = new DataGridView();
-            ScoreIDCol = new DataGridViewTextBoxColumn();
-            DLStaffCol = new DataGridViewCheckBoxColumn();
-            DLNumericCol = new DataGridViewCheckBoxColumn();
-            DeleteCol = new DataGridViewButtonColumn();
-            StateCol = new DataGridViewTextBoxColumn();
             Button_Start = new Button();
             DLProgressBar = new CustomProgressBar();
             Button_Close = new Button();
@@ -48,6 +43,11 @@ namespace CCDownloader
             Linklabel_Go = new LinkLabel();
             Button_OpenOutputDir = new Button();
             Button_ClearList = new Button();
+            ScoreCol = new DataGridViewTextBoxColumn();
+            DLStaffCol = new DataGridViewCheckBoxColumn();
+            DLNumericCol = new DataGridViewCheckBoxColumn();
+            DeleteCol = new DataGridViewButtonColumn();
+            StateCol = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)DataGridView_Scores).BeginInit();
             this.SuspendLayout();
             // 
@@ -55,7 +55,7 @@ namespace CCDownloader
             // 
             DataGridView_Scores.BackgroundColor = Color.White;
             DataGridView_Scores.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            DataGridView_Scores.Columns.AddRange(new DataGridViewColumn[] { ScoreIDCol, DLStaffCol, DLNumericCol, DeleteCol, StateCol });
+            DataGridView_Scores.Columns.AddRange(new DataGridViewColumn[] { ScoreCol, DLStaffCol, DLNumericCol, DeleteCol, StateCol });
             DataGridView_Scores.EditMode = DataGridViewEditMode.EditOnKeystroke;
             DataGridView_Scores.Location = new Point(12, 57);
             DataGridView_Scores.MultiSelect = false;
@@ -63,51 +63,6 @@ namespace CCDownloader
             DataGridView_Scores.RowHeadersWidth = 30;
             DataGridView_Scores.Size = new Size(626, 450);
             DataGridView_Scores.TabIndex = 0;
-            // 
-            // ScoreIDCol
-            // 
-            ScoreIDCol.HeaderText = "樂譜ID";
-            ScoreIDCol.MinimumWidth = 233;
-            ScoreIDCol.Name = "ScoreIDCol";
-            ScoreIDCol.SortMode = DataGridViewColumnSortMode.Programmatic;
-            ScoreIDCol.ToolTipText = "樂譜ID";
-            ScoreIDCol.Width = 233;
-            // 
-            // DLStaffCol
-            // 
-            DLStaffCol.HeaderText = "五線譜";
-            DLStaffCol.MinimumWidth = 80;
-            DLStaffCol.Name = "DLStaffCol";
-            DLStaffCol.Resizable = DataGridViewTriState.False;
-            DLStaffCol.ToolTipText = "下載五線譜";
-            DLStaffCol.Width = 80;
-            // 
-            // DLNumericCol
-            // 
-            DLNumericCol.HeaderText = "簡譜";
-            DLNumericCol.MinimumWidth = 70;
-            DLNumericCol.Name = "DLNumericCol";
-            DLNumericCol.Resizable = DataGridViewTriState.False;
-            DLNumericCol.ToolTipText = "下載簡譜";
-            DLNumericCol.Width = 70;
-            // 
-            // DeleteCol
-            // 
-            DeleteCol.HeaderText = "刪除";
-            DeleteCol.MinimumWidth = 70;
-            DeleteCol.Name = "DeleteCol";
-            DeleteCol.ReadOnly = true;
-            DeleteCol.Resizable = DataGridViewTriState.False;
-            DeleteCol.Text = "刪除";
-            DeleteCol.Width = 70;
-            // 
-            // StateCol
-            // 
-            StateCol.HeaderText = "狀態";
-            StateCol.MinimumWidth = 6;
-            StateCol.Name = "StateCol";
-            StateCol.ReadOnly = true;
-            StateCol.Width = 140;
             // 
             // Button_Start
             // 
@@ -217,6 +172,51 @@ namespace CCDownloader
             Button_ClearList.UseVisualStyleBackColor = true;
             Button_ClearList.Click += this.Button_ClearList_Click;
             // 
+            // ScoreCol
+            // 
+            ScoreCol.HeaderText = "樂譜ID/網址";
+            ScoreCol.MinimumWidth = 233;
+            ScoreCol.Name = "ScoreCol";
+            ScoreCol.SortMode = DataGridViewColumnSortMode.Programmatic;
+            ScoreCol.ToolTipText = "樂譜ID/網址";
+            ScoreCol.Width = 233;
+            // 
+            // DLStaffCol
+            // 
+            DLStaffCol.HeaderText = "五線譜";
+            DLStaffCol.MinimumWidth = 80;
+            DLStaffCol.Name = "DLStaffCol";
+            DLStaffCol.Resizable = DataGridViewTriState.False;
+            DLStaffCol.ToolTipText = "下載五線譜";
+            DLStaffCol.Width = 80;
+            // 
+            // DLNumericCol
+            // 
+            DLNumericCol.HeaderText = "簡譜";
+            DLNumericCol.MinimumWidth = 70;
+            DLNumericCol.Name = "DLNumericCol";
+            DLNumericCol.Resizable = DataGridViewTriState.False;
+            DLNumericCol.ToolTipText = "下載簡譜";
+            DLNumericCol.Width = 70;
+            // 
+            // DeleteCol
+            // 
+            DeleteCol.HeaderText = "刪除";
+            DeleteCol.MinimumWidth = 70;
+            DeleteCol.Name = "DeleteCol";
+            DeleteCol.ReadOnly = true;
+            DeleteCol.Resizable = DataGridViewTriState.False;
+            DeleteCol.Text = "刪除";
+            DeleteCol.Width = 70;
+            // 
+            // StateCol
+            // 
+            StateCol.HeaderText = "狀態";
+            StateCol.MinimumWidth = 6;
+            StateCol.Name = "StateCol";
+            StateCol.ReadOnly = true;
+            StateCol.Width = 140;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(120F, 120F);
@@ -259,11 +259,11 @@ namespace CCDownloader
         private FolderBrowserDialog SelectFolderDialog;
         private LinkLabel Linklabel_Go;
         private Button Button_OpenOutputDir;
-        private DataGridViewTextBoxColumn ScoreIDCol;
+        private Button Button_ClearList;
+        private DataGridViewTextBoxColumn ScoreCol;
         private DataGridViewCheckBoxColumn DLStaffCol;
         private DataGridViewCheckBoxColumn DLNumericCol;
         private DataGridViewButtonColumn DeleteCol;
         private DataGridViewTextBoxColumn StateCol;
-        private Button Button_ClearList;
     }
 }
