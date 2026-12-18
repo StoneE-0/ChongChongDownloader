@@ -23,5 +23,22 @@ namespace CCDownloader.Helper {
                 control.MouseLeave -= OnLeave;
             };
         }
+        public static Action AddToolTipEvent(Control control, ToolTip tt, Func<string> getContent, int x = 0, int y = 0) {
+            void OnEnter(object sender, EventArgs e) {
+                tt.Show(getContent(), control, x, y);
+            }
+
+            void OnLeave(object sender, EventArgs e) {
+                tt.Hide(control);
+            }
+
+            control.MouseEnter += OnEnter;
+            control.MouseLeave += OnLeave;
+
+            return () => {
+                control.MouseEnter -= OnEnter;
+                control.MouseLeave -= OnLeave;
+            };
+        }
     }
 }

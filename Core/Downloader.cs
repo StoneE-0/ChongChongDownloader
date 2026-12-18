@@ -3,21 +3,20 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 
 using HtmlDocument = HtmlAgilityPack.HtmlDocument;
 
-namespace CCDownloader.Helpers {
+namespace CCDownloader.Core {
     internal class Downloader: IDisposable {
         const string ROOT_URL = "https://www.gangqinpu.com";
 
         readonly string _outputFolder;
 
-        ChromeDriver _driver;
-        ChromeDriverService _service;
+        readonly ChromeDriver _driver;
+        readonly ChromeDriverService _service;
 
         public event Action<int, string> StateChanged;
         public event Action<int> ProgressChanged;

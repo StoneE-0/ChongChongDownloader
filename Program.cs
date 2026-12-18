@@ -1,7 +1,6 @@
-using System.Runtime.InteropServices;
-using System.Text.Json;
-
-using static CCDownloader.Win32API;
+using static CCDownloader.Configuration.AppState;
+using CCDownloader.Configuration;
+using CCDownloader.Language;
 
 namespace CCDownloader{
     internal static class Program{
@@ -14,30 +13,33 @@ namespace CCDownloader{
 
             if(!isNew){
                 MessageBox.Show(
-                    "程式已啟動",
-                    "CCDownloader",
+                    "CCDownloader is already running",
+                    "CCDownloader Already Running",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );
                 return;
             }
-            if(Environment.OSVersion.Version.Major >= 6){
-                SetProcessDPIAware();
-            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
 
-            var error = false;
-            AppConfig appConfig;
-            using(var splash = new LaunchingForm()){
-                error = splash.ShowDialog() != DialogResult.OK;
-                appConfig = splash.appConfig;
+            Config = AppConfig.ReadFromFile(ConfigFile);
+            LanguageManager.Initialize();
+
+            Application.ApplicationExit += (s, e) => {
+                Config.WriteToFile(ConfigFile);
+            };
+
+            MainForm mainForm;
+            
+            using(var splash = new LaunchingForm()) {
+                if(splash.ShowDialog() != DialogResult.OK) {
+                    return;
+                }
             }
-            if(error){
-                return;
-            }
-            var mainWindow = new MainForm(appConfig);
-            Application.Run(mainWindow);
+            mainForm = new MainForm();
+            Application.Run(mainForm);
         }
     }
 }

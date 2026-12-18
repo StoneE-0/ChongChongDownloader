@@ -5,14 +5,15 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace CCDownloader{
-    internal static class Options{
+namespace CCDownloader.Configuration {
+    internal static class AppState {
+        public static AppConfig Config { get; set; }
         // Paths
         public static readonly string ScoreList = "scores";
         public static readonly string ConfigFile = "config.json";
 
         // SerializerOptions
-        public static JsonSerializerOptions jsonSerializerOptions = new JsonSerializerOptions(){
+        public static readonly JsonSerializerOptions DefaultJsonOptions = new JsonSerializerOptions() {
             WriteIndented = true
         };
 

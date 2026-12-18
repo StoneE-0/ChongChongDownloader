@@ -7,16 +7,17 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using CCDownloader.Language;
 using Microsoft.Win32;
 
-namespace CCDownloader.Helper {
+namespace CCDownloader.Services {
     internal static class ChromeDriverUpdater {
         static string GetChromeVersion() {
             var registryPaths = new string[]{
-            @"HKEY_CURRENT_USER\Software\Google\Chrome\BLBeacon",
-            @"HKEY_LOCAL_MACHINE\Software\Google\Chrome\BLBeacon",
-            @"HKEY_LOCAL_MACHINE\Software\WOW6432Node\Google\Chrome\BLBeacon"
-        };
+                @"HKEY_CURRENT_USER\Software\Google\Chrome\BLBeacon",
+                @"HKEY_LOCAL_MACHINE\Software\Google\Chrome\BLBeacon",
+                @"HKEY_LOCAL_MACHINE\Software\WOW6432Node\Google\Chrome\BLBeacon"
+            };
             foreach(var path in registryPaths) {
                 var version = Registry.GetValue(path, "version", null) as string;
                 if(!string.IsNullOrEmpty(version)) {
@@ -73,13 +74,13 @@ namespace CCDownloader.Helper {
                 Timeout = TimeSpan.FromSeconds(15)
             };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
-            messages?.Report("正在確認ChromeDriver版本");
+            messages?.Report(LanguageManager.Get("ChromeDriver_Checking"));
             var GetVerSuccess = int.TryParse(
                 GetChromeVersion().Split('.')[0], out int ChromeMVer
             );
             if(!GetVerSuccess) {
                 progress?.Report(100d);
-                messages?.Report("取得版本失敗");
+                messages?.Report(LanguageManager.Get("ChromeDriver_ChromeVersionFailed"));
                 return false;
             }
             var json = string.Empty;
@@ -89,7 +90,7 @@ namespace CCDownloader.Helper {
                     ct
                 );
             } catch {
-                MessageBox.Show("取得版本資訊失敗");
+                messages?.Report(LanguageManager.Get("ChromeDriver_VersionInfoFailed"));
                 return false;
             }
 
@@ -104,7 +105,12 @@ namespace CCDownloader.Helper {
             }
 
             if(driverVer == string.Empty) {
-                messages?.Report($"找不到 Chrome {ChromeMVer} 對應的 ChromeDriver");
+                messages?.Report(
+                    string.Format(
+                        LanguageManager.Get("ChromeDriver_NotFound"),
+                        ChromeMVer
+                    )
+                );
                 return false;
             }
             var driverEXE = Path.Combine(DriverDir, "chromedriver-win64", "chromedriver.exe");
@@ -112,9 +118,9 @@ namespace CCDownloader.Helper {
                 var currDriverMVer = GetChromeDriverMajorVersion(driverEXE);
                 if(currDriverMVer == ChromeMVer) {
                     progress?.Report(100d);
-                    messages?.Report("發現可用的ChromeDriver");
+                    messages?.Report(LanguageManager.Get("ChromeDriver_AlreadyAvailable"));
                     await Task.Delay(100 , ct);
-                    messages?.Report("完成更新");
+                    //messages?.Report(LanguageManager.Get("ChromeDriver_UpdateCompleted"));
                     return true;
                 }
             }
@@ -122,7 +128,7 @@ namespace CCDownloader.Helper {
             var url = $"https://storage.googleapis.com/chrome-for-testing-public/{driverVer}/win64/chromedriver-win64.zip";
 
             Directory.CreateDirectory(DriverDir);
-            messages?.Report("正在下載ChromeDriver...");
+            messages?.Report(LanguageManager.Get("ChromeDriver_Downloading"));
             var zipPath = Path.Combine(DriverDir, "chromedriver.zip");
             using(
                 var response = await client.GetAsync(
@@ -153,15 +159,15 @@ namespace CCDownloader.Helper {
                     totalRead += read;
                     if(canReportProgress) {
                         progress?.Report(
-                            Math.Min(100d, (totalRead * 100d) / totalBytes)
+                            Math.Min(100d, totalRead * 100d / totalBytes)
                         );
                     }
                 }
             }
-            messages?.Report("下載完成");
+            messages?.Report(LanguageManager.Get("ChromeDriver_DownloadCompleted"));
             await Task.Delay(200, ct);
 
-            messages?.Report("正在解壓縮...");
+            messages?.Report(LanguageManager.Get("ChromeDriver_Extracting"));
 
             // temp
             var extractDir = Path.Combine(DriverDir, "chromedriver-win64");
@@ -190,10 +196,10 @@ namespace CCDownloader.Helper {
 
             await Task.Delay(100, ct);
 
-            messages?.Report("解壓縮完成");
+            messages?.Report(LanguageManager.Get("ChromeDriver_ExtractCompleted"));
             progress?.Report(100d);
             await Task.Delay(50, ct);
-            messages?.Report("完成更新");
+            messages?.Report(LanguageManager.Get("ChromeDriver_UpdateCompleted"));
             return true;
         }
     }
