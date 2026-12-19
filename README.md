@@ -10,3 +10,6 @@ CCDownloader (ChongChongPianoDownloader)
 
 #### Notes
 - This program only provides a downloading tool. It does not represent or guarantee that the downloaded content is covered by any particular license or usage rights.
+
+#### Other Language
+- [中文](https://github.com/StoneE-0/ChongChongDownloader/blob/master/README.zh-TW.md)
